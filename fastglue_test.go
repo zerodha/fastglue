@@ -816,6 +816,32 @@ func TestScanArgs(t *testing.T) {
 	}
 }
 
+func TestScanArgsOutOfRange(t *testing.T) {
+	var o struct {
+		I8  int8    `url:"i8"`
+		U8  uint8   `url:"u8"`
+		I32 []int32 `url:"i32"`
+		F32 float32 `url:"f32"`
+	}
+
+	args := fasthttp.AcquireArgs()
+	defer fasthttp.ReleaseArgs(args)
+
+	args.Parse("i8=-128&u8=255&i32=2147483647&f32=1.5")
+	_, err := ScanArgs(args, &o, "url")
+	require.NoError(t, err)
+	require.Equal(t, int8(-128), o.I8)
+	require.Equal(t, uint8(255), o.U8)
+	require.Equal(t, []int32{2147483647}, o.I32)
+	require.Equal(t, float32(1.5), o.F32)
+
+	for _, q := range []string{"i8=300", "u8=256", "i32=2147483648", "f32=1e39"} {
+		args.Parse(q)
+		_, err := ScanArgs(args, &o, "url")
+		require.Error(t, err, q)
+	}
+}
+
 func TestServeStatic(t *testing.T) {
 	// Get file from non-directory listed path.
 	resp := GETrequest(srvRoot+"/no-dir-examples/example.go", t)

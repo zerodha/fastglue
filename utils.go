@@ -102,19 +102,19 @@ func ScanArgs(args *fasthttp.Args, obj interface{}, fieldTag string) ([]string, 
 func setVal(f reflect.Value, val string) (bool, error) {
 	switch f.Kind() {
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		v, err := strconv.ParseInt(val, 10, 0)
+		v, err := strconv.ParseInt(val, 10, f.Type().Bits())
 		if err != nil {
 			return false, fmt.Errorf("expected int")
 		}
 		f.SetInt(v)
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		v, err := strconv.ParseUint(val, 10, 0)
+		v, err := strconv.ParseUint(val, 10, f.Type().Bits())
 		if err != nil {
 			return false, fmt.Errorf("expected unsigned int")
 		}
 		f.SetUint(v)
 	case reflect.Float32, reflect.Float64:
-		v, err := strconv.ParseFloat(val, 0)
+		v, err := strconv.ParseFloat(val, f.Type().Bits())
 		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
 			return false, fmt.Errorf("expected decimal")
 		}
