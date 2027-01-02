@@ -5,23 +5,22 @@ on: [push, pull_request]
 
 jobs:
   test:
-    strategy:
-      matrix:
-        go: ["1.21", "1.20", "1.18", "1.19"]
+    runs-on: ubuntu-latest
 
-    runs-on: ubuntu-20.04
-
-    name: Go ${{ matrix.go }} Tests
+    name: Go 1.27 Tests
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
-          go-version: ${{ matrix.go }}
+          go-version: "1.27"
+
+      - name: Run Vet
+        run: go vet ./...
 
       - name: Run Test
-        run: go test -p 1 -v ./...
+        run: go test -p 1 -v -race ./...
 
       - name: Run Coverage
         run: go test -p 1 -v -cover ./...

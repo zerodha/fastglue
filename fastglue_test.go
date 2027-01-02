@@ -859,7 +859,7 @@ func TestGrace(t *testing.T) {
 
 	ch := make(chan struct{})
 
-	sig := make(chan os.Signal)
+	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
 	g := New()
 	g.GET("/", func(r *Request) error {
